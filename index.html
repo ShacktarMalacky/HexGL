@@ -6,12 +6,13 @@
     <meta name="description" content="HexGL is a futuristic racing game built by Thibaut Despoulain (BKcore) using HTML5, Javascript and WebGL. Come challenge your friends on this fast-paced 3D game!">
     <meta property="og:title" content="HexGL, the HTML5 futuristic racing game." />
     <meta property="og:type" content="game" />
-    <meta property="og:url" content="http://hexgl.bkcore.com/" />
-    <meta property="og:image" content="http://hexgl.bkcore.com/image.png" />
+    <meta property="og:url" content="https://hexgl.bkcore.com/" />
+    <meta property="og:image" content="favicon.png" />
     <meta property="og:site_name" content="HexGL by BKcore" />
     <meta property="fb:admins" content="1482017639" />
-    <link rel="icon" href="http://hexgl.bkcore.com/favicon.png" type="image/png">
-    <link rel="shortcut icon" href="http://hexgl.bkcore.com/favicon.png" type="image/png">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <link rel="shortcut icon" href="favicon.png" type="image/png">
+    <meta name="theme-color" content="#111111">
     <meta name="viewport" content="width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
     <link rel="stylesheet" href="css/multi.css" type="text/css" charset="utf-8">
     <link rel="stylesheet" href="css/fonts.css" type="text/css" charset="utf-8">
@@ -28,18 +29,24 @@
         left: 0;
         width: 100%;
       }
+      #pause-overlay {
+        display: none;
+        position: absolute;
+        z-index: 10000;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background: rgba(0, 0, 0, 0.72);
+        color: white;
+        align-items: center;
+        justify-content: center;
+        font-size: 2em;
+      }
+      #pause-overlay[aria-hidden="false"] {
+        display: flex;
+      }
     </style>
-    <script type="text/javascript">
-    //analytics
-    var _gaq = _gaq || [];
-    _gaq.push(['_setAccount', 'UA-26274524-4']);
-    _gaq.push(['_trackPageview']);
-    (function() {
-      var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-      ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-      var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-    })();
-    </script>
   </head>
 
   <body>
@@ -49,12 +56,12 @@
       </div>
       <div id="menucontainer">
         <div id="menu">
-          <div id="start">Start</div>
-          <div id="s-controlType">Controls: Keyboard</div>
-          <div id="s-quality">Quality: High</div>
-          <div id="s-hud">HUD: On</div>
-          <div id="s-godmode" style="display: none">Godmode: Off</div>
-          <div id="s-credits">Credits</div>
+          <div id="start" role="button" tabindex="0">Start</div>
+          <div id="s-controlType" role="button" tabindex="0">Controls: Keyboard</div>
+          <div id="s-quality" role="button" tabindex="0">Quality: High</div>
+          <div id="s-hud" role="button" tabindex="0">HUD: On</div>
+          <div id="s-godmode" role="button" tabindex="0" style="display: none">Godmode: Off</div>
+          <div id="s-credits" role="button" tabindex="0">Credits</div>
         </div>
       </div>
     </div>
@@ -62,11 +69,13 @@
       <div id="ctrl-help">Click/Touch to continue.</div>
     </div>
     <div id="step-3" style="display: none">
-      <div id="progressbar"></div>
+      <div id="progressbar" role="progressbar" aria-label="Loading game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div id="load-status" role="status" aria-live="polite">Loading game assets...</div>
     </div>
     <div id="step-4" style="display: none">
       <div id="overlay"></div>
       <div id="main"></div>
+      <div id="pause-overlay" aria-hidden="true">Paused - return to the window to continue</div>
     </div>
     <div id="step-5" style="display: none">
       <div id="time"></div>

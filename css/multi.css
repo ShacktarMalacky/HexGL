@@ -153,6 +153,12 @@ html, body {
   transform: scaleY(1.1);
 }
 
+#menu div:focus {
+  outline: 3px solid #f66439;
+  outline-offset: 4px;
+  color: #f66439;
+}
+
 #start {
   font-size: 1.8em;
   color: #f66439;

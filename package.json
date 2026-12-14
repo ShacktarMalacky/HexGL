@@ -1,0 +1,10 @@
+{
+  "name": "hexgl",
+  "version": "1.0.1",
+  "private": true,
+  "description": "HTML5 WebGL futuristic racing game",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

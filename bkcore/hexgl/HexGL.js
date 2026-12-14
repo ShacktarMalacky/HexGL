@@ -67,6 +67,8 @@ bkcore.hexgl.HexGL = function(opts)
 	this.gameover = opts.gameover == undefined ? null : opts.gameover;
 
 	this.godmode = opts.godmode == undefined ? false : opts.godmode;
+		this.paused = false;
+		this.activeShipControls = null;
 
 	this.hud = null;
 
@@ -135,6 +137,53 @@ bkcore.hexgl.HexGL.prototype.update = function()
 		this.gameplay.update();
 
 	this.manager.renderCurrent();
+}
+
+bkcore.hexgl.HexGL.prototype.pause = function()
+{
+	if(this.paused) return;
+	this.paused = true;
+	this.active = false;
+
+	if(this.gameplay != null)
+		this.gameplay.timer.pause(true);
+
+	if(this.components.shipControls != null)
+	{
+		this.activeShipControls = this.components.shipControls.active;
+		this.components.shipControls.active = false;
+	}
+
+	if(window.AudioContext != null && bkcore.Audio._ctx != null)
+	{
+		try { bkcore.Audio._ctx.suspend(); } catch(e) {}
+	}
+}
+
+bkcore.hexgl.HexGL.prototype.resume = function()
+{
+	if(!this.paused) return;
+	this.paused = false;
+	this.active = true;
+
+	if(this.gameplay != null)
+		this.gameplay.timer.pause(false);
+
+	if(this.components.shipControls != null)
+		this.components.shipControls.active = this.activeShipControls === true;
+
+	if(window.AudioContext != null && bkcore.Audio._ctx != null)
+	{
+		try { bkcore.Audio._ctx.resume(); } catch(e) {}
+	}
+
+	var self = this;
+	function raf()
+	{
+		if(self && self.active) requestAnimationFrame(raf);
+		self.update();
+	}
+	raf();
 }
 
 bkcore.hexgl.HexGL.prototype.init = function()
