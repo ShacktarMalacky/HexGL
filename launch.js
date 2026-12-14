@@ -24,20 +24,45 @@
     });
     window.hexGL = hexGL;
     progressbar = $('progressbar');
+    var loadStatus = $('load-status');
     return hexGL.load({
       onLoad: function() {
         console.log('LOADED.');
+        loadStatus.innerHTML = 'Starting race...';
         hexGL.init();
         $('step-3').style.display = 'none';
         $('step-4').style.display = 'block';
+        document.addEventListener('visibilitychange', function() {
+          if (document.hidden) {
+            hexGL.pause();
+            $('pause-overlay').setAttribute('aria-hidden', 'false');
+          } else {
+            hexGL.resume();
+            $('pause-overlay').setAttribute('aria-hidden', 'true');
+          }
+        });
+        window.addEventListener('blur', function() {
+          hexGL.pause();
+          $('pause-overlay').setAttribute('aria-hidden', 'false');
+        });
+        window.addEventListener('focus', function() {
+          hexGL.resume();
+          $('pause-overlay').setAttribute('aria-hidden', 'true');
+        });
         return hexGL.start();
       },
       onError: function(s) {
-        return console.error("Error loading " + s + ".");
+        console.error("Error loading " + s + ".");
+        loadStatus.innerHTML = "Could not load " + s + ". <button id=\"reload-assets\" type=\"button\">Retry</button>";
+        $('reload-assets').onclick = function() { window.location.reload(); };
       },
       onProgress: function(p, t, n) {
         console.log("LOADED " + t + " : " + n + " ( " + p.loaded + " / " + p.total + " ).");
-        return progressbar.style.width = "" + (p.loaded / p.total * 100) + "%";
+        var percent = p.total > 0 ? Math.round(p.loaded / p.total * 100) : 0;
+        progressbar.style.width = "" + percent + "%";
+        progressbar.setAttribute('aria-valuenow', String(percent));
+        loadStatus.innerHTML = "Loading " + t + "... " + percent + "%";
+        return;
       }
     });
   };
@@ -50,7 +75,10 @@
 
   _fn = function(a) {
     var e, f, _ref;
-    a[3] = (_ref = u(a[0])) != null ? _ref : a[2];
+    a[3] = (_ref = u(a[0])) != null ? parseInt(_ref, 10) : a[2];
+    if (isNaN(a[3]) || a[3] < 0 || a[3] >= a[1].length) {
+      a[3] = a[2];
+    }
     e = $("s-" + a[0]);
     (f = function() {
       return e.innerHTML = a[4] + a[1][a[3]];
@@ -62,6 +90,19 @@
   for (_i = 0, _len = s.length; _i < _len; _i++) {
     a = s[_i];
     _fn(a);
+  }
+
+  _fn = function(e) {
+    e.onkeydown = function(event) {
+      if (event.keyCode === 13 || event.keyCode === 32) {
+        event.preventDefault();
+        e.onclick();
+      }
+    };
+  };
+  var menuButtons = document.querySelectorAll('[role="button"]');
+  for (_i = 0, _len = menuButtons.length; _i < _len; _i++) {
+    _fn(menuButtons[_i]);
   }
 
   $('step-2').onclick = function() {
@@ -103,7 +144,7 @@
     getWebGL = $('start');
     getWebGL.innerHTML = 'WebGL is not supported!';
     getWebGL.onclick = function() {
-      return window.location.href = 'http://get.webgl.org/';
+      return window.location.href = 'https://get.webgl.org/';
     };
   } else {
     $('start').onclick = function() {
