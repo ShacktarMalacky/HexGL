@@ -250,6 +250,7 @@ bkcore.hexgl.ShipControls = function(ctx)
 
 	function onKeyDown(event)
 	{
+		if(!self.active) return;
 		switch(event.keyCode)
 		{
 			case 38: /*up*/	self.key.forward = true; break;
@@ -291,6 +292,13 @@ bkcore.hexgl.ShipControls = function(ctx)
 	domElement.addEventListener('keydown', onKeyDown, false);
 	domElement.addEventListener('keyup', onKeyUp, false);
 };
+
+bkcore.hexgl.ShipControls.prototype.clearKeys = function()
+{
+	for(var key in this.key)
+		if(Object.prototype.hasOwnProperty.call(this.key, key))
+			this.key[key] = false;
+}
 
 bkcore.hexgl.ShipControls.prototype.control = function(threeMesh)
 {

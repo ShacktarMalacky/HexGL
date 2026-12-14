@@ -20,6 +20,7 @@ class Timer
       delta: 0
 
     @active = false
+    @pausedAt = null
 
   ###
     Starts/restarts the timer.
@@ -33,6 +34,7 @@ class Timer
     @time.previous = now
     @time.elapsed = 0
     @time.delta = 0
+    @pausedAt = null
 
     @active = true
 
@@ -43,7 +45,21 @@ class Timer
   ###
   pause: (doPause)->
 
-    @active = not doPause
+    now = (new Date).getTime()
+
+    if doPause
+      if @active
+        @pausedAt = now
+        @active = false
+    else if @pausedAt?
+      pausedFor = now - @pausedAt
+      @time.start += pausedFor
+      @time.current += pausedFor
+      @time.previous += pausedFor
+      @pausedAt = null
+      @active = true
+    else
+      @active = true
 
   ###
     Update method to be called inside a RAF loop

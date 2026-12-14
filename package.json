@@ -4,7 +4,8 @@
   "private": true,
   "description": "HTML5 WebGL futuristic racing game",
   "scripts": {
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "test": "node tests/pause-regressions.test.js"
   },
   "license": "MIT"
 }

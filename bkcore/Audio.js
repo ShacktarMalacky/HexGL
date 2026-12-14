@@ -122,6 +122,41 @@ bkcore.Audio.volume = function(id, volume){
 	}
 };
 
+bkcore.Audio.pauseAll = function(){
+	var ctx = bkcore.Audio._ctx;
+	if(ctx){
+		if(ctx.suspend) ctx.suspend();
+		return;
+	}
+
+	for(var id in bkcore.Audio.sounds){
+		if(!Object.prototype.hasOwnProperty.call(bkcore.Audio.sounds, id)) continue;
+		var sound = bkcore.Audio.sounds[id];
+		if(sound && sound.paused === false){
+			sound._pausedByGame = true;
+			sound.pause();
+		}
+	}
+};
+
+bkcore.Audio.resumeAll = function(){
+	var ctx = bkcore.Audio._ctx;
+	if(ctx){
+		if(ctx.resume) ctx.resume();
+		return;
+	}
+
+	for(var id in bkcore.Audio.sounds){
+		if(!Object.prototype.hasOwnProperty.call(bkcore.Audio.sounds, id)) continue;
+		var sound = bkcore.Audio.sounds[id];
+		if(sound && sound._pausedByGame){
+			sound._pausedByGame = false;
+			var playback = sound.play();
+			if(playback && playback.catch) playback.catch(function(){});
+		}
+	}
+};
+
 bkcore.Audio.setListenerPos = function(vec){
 	if(bkcore.Audio._ctx){
 		var panner = bkcore.Audio._panner;

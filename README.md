@@ -31,12 +31,12 @@ resources in local file contexts.
 
 | Control | Action |
 | --- | --- |
-| Arrow keys or A/D | Steer |
-| Arrow Up or W | Accelerate |
-| Arrow Down or S | Brake |
-| Touch controls | Steering and acceleration on touch devices |
-| Gamepad | Steering through the Gamepad API |
-| Leap Motion | Optional controller support |
+| Arrow Left / Right | Steer |
+| Arrow Up | Accelerate |
+| Arrow Down | Brake |
+| A / Q | Left drift-brake trigger |
+| D / E | Right drift-brake trigger |
+| Touch, gamepad, or Leap Motion | Optional controller support, when available |
 
 Use the main menu to change controls, quality, HUD, and god mode.
 The main menu is keyboard accessible: use Tab to focus an option and Enter or
@@ -45,8 +45,8 @@ Space to activate it.
 ## Pause behavior
 
 The race automatically pauses when the browser tab becomes hidden or the
-window loses focus. Returning to the game resumes the timer and restores the
-previous control state.
+window loses focus. Returning to the game resumes the timer and audio. Held
+keyboard input is cleared on pause, so press a control again after returning.
 
 ## Full-size textures
 

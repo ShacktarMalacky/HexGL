@@ -208,6 +208,22 @@ html, body {
   background: white;
 }
 
+#step-3 #load-status {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100% - 40px);
+  padding: 0.5em 0.75em;
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+  font-size: 1.25em;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
 #step-5 {
   position: absolute;
   top: 0;

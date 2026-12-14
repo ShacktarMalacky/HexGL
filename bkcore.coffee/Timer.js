@@ -26,6 +26,7 @@
         delta: 0
       };
       this.active = false;
+      this.pausedAt = null;
     }
 
     /*
@@ -41,6 +42,7 @@
       this.time.previous = now;
       this.time.elapsed = 0;
       this.time.delta = 0;
+      this.pausedAt = null;
       return this.active = true;
     };
 
@@ -62,6 +64,7 @@
       } else if (this.pausedAt != null) {
         pausedFor = now - this.pausedAt;
         this.time.start += pausedFor;
+        this.time.current += pausedFor;
         this.time.previous += pausedFor;
         this.pausedAt = null;
         this.active = true;

@@ -69,6 +69,8 @@ bkcore.hexgl.HexGL = function(opts)
 	this.godmode = opts.godmode == undefined ? false : opts.godmode;
 		this.paused = false;
 		this.activeShipControls = null;
+		this._rafId = null;
+		this._rafGeneration = 0;
 
 	this.hud = null;
 
@@ -96,18 +98,25 @@ bkcore.hexgl.HexGL.prototype.start = function()
 
 	this.manager.setCurrent("game");
 
-	var self = this;
-
-	function raf()
-	{
-		if(self && self.active) requestAnimationFrame( raf );
-		self.update();
-	}
-
-	//if(this.a[15] == "o")
-		raf();
-
 	this.initGameplay();
+	this.scheduleFrame();
+}
+
+bkcore.hexgl.HexGL.prototype.scheduleFrame = function()
+{
+	if(!this.active || this._rafId !== null) return;
+
+	var self = this;
+	var generation = this._rafGeneration;
+	var frameId = requestAnimationFrame(function()
+	{
+		if(self._rafId === frameId)
+			self._rafId = null;
+		if(!self.active || generation !== self._rafGeneration) return;
+		self.update();
+		self.scheduleFrame();
+	});
+	this._rafId = frameId;
 }
 
 bkcore.hexgl.HexGL.prototype.reset = function()
@@ -145,19 +154,27 @@ bkcore.hexgl.HexGL.prototype.pause = function()
 	this.paused = true;
 	this.active = false;
 
+	this._rafGeneration++;
+	if(this._rafId !== null)
+	{
+		if(typeof cancelAnimationFrame === 'function')
+			cancelAnimationFrame(this._rafId);
+		this._rafId = null;
+	}
+
 	if(this.gameplay != null)
 		this.gameplay.timer.pause(true);
 
 	if(this.components.shipControls != null)
 	{
 		this.activeShipControls = this.components.shipControls.active;
+		if(this.components.shipControls.clearKeys)
+			this.components.shipControls.clearKeys();
 		this.components.shipControls.active = false;
 	}
 
-	if(window.AudioContext != null && bkcore.Audio._ctx != null)
-	{
-		try { bkcore.Audio._ctx.suspend(); } catch(e) {}
-	}
+	if(bkcore.Audio && bkcore.Audio.pauseAll)
+		bkcore.Audio.pauseAll();
 }
 
 bkcore.hexgl.HexGL.prototype.resume = function()
@@ -170,20 +187,16 @@ bkcore.hexgl.HexGL.prototype.resume = function()
 		this.gameplay.timer.pause(false);
 
 	if(this.components.shipControls != null)
+	{
+		if(this.components.shipControls.clearKeys)
+			this.components.shipControls.clearKeys();
 		this.components.shipControls.active = this.activeShipControls === true;
-
-	if(window.AudioContext != null && bkcore.Audio._ctx != null)
-	{
-		try { bkcore.Audio._ctx.resume(); } catch(e) {}
 	}
 
-	var self = this;
-	function raf()
-	{
-		if(self && self.active) requestAnimationFrame(raf);
-		self.update();
-	}
-	raf();
+	if(bkcore.Audio && bkcore.Audio.resumeAll)
+		bkcore.Audio.resumeAll();
+
+	this.scheduleFrame();
 }
 
 bkcore.hexgl.HexGL.prototype.init = function()
